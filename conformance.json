@@ -1,7 +1,6 @@
 {
   "schema": 1,
   "id": "oczen",
-  "kind": "channel",
   "model": "oczen/mock-flash",
   "live_model": "oczen/glm-4.6-flash",
   "routes": [
