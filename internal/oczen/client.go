@@ -263,10 +263,21 @@ func (c *Client) SystemOne(ctx context.Context, a *Auth, state string, questions
 	return resp.StatusCode, raw, nil
 }
 
-// FetchModels 拉取上游模型目录。//
+// FetchModels 拉取上游模型目录并逐模型标注倍率：免费渠道显式 0 倍率
+// （Explicit=true 面板显「免费」而非 unknown，对齐旧版 FetchModelPricing）。
 // 上游不可达/为空时回静态兜底：匿名渠道无账号可轮换，报错只会让面板空白。
 // 匿名车道只暴露免费集合；键控车道全量下发（持 key 即可用付费模型）。
 func (c *Client) FetchModels(ctx context.Context, a *Auth) []meta.ModelInfo {
+	ms := c.fetchModels(ctx, a)
+	yes := true
+	for i := range ms {
+		ms[i].Pricing = &meta.Pricing{Rate: 0, Explicit: &yes}
+	}
+	return ms
+}
+
+// fetchModels 拉取上游模型目录本体（不标注倍率）。
+func (c *Client) fetchModels(ctx context.Context, a *Auth) []meta.ModelInfo {
 	ids, err := c.fetchModelIDs(ctx, a)
 	if err != nil || len(ids) == 0 {
 		return StaticModels()
