@@ -9,8 +9,8 @@ import (
 	"testing"
 
 	"wild-work3/oczen-ext/internal/oczen"
-	"wild-work3/oczen-ext/internal/protocol/chat"
-	"wild-work3/oczen-ext/internal/protocol/plugin"
+	"github.com/wild-work3/ww3-protocol/chat"
+	"github.com/wild-work3/ww3-protocol/plugin"
 )
 
 // TestGenerateLocal 用本地假上游跑完整 chat.generate（不触真实上游）。

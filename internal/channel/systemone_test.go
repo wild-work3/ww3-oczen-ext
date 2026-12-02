@@ -7,7 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"wild-work3/oczen-ext/internal/protocol/errkind"
+	"github.com/wild-work3/ww3-protocol/errkind"
 )
 
 // TestSystemoneDecideLocal 用本地假上游跑 systemone.decide（不触真实上游）。

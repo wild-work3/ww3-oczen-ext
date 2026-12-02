@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"wild-work3/oczen-ext/internal/protocol/chat"
+	"github.com/wild-work3/ww3-protocol/chat"
 )
 
 var sesRe = regexp.MustCompile(`^ses_[0-9a-f]{12}[0-9A-Za-z]{14}$`)

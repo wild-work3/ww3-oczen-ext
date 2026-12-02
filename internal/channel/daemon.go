@@ -16,13 +16,13 @@ import (
 	"time"
 
 	"wild-work3/oczen-ext/internal/oczen"
-	"wild-work3/oczen-ext/internal/protocol/authflow"
-	"wild-work3/oczen-ext/internal/protocol/chat"
-	"wild-work3/oczen-ext/internal/protocol/cli"
-	"wild-work3/oczen-ext/internal/protocol/errkind"
-	"wild-work3/oczen-ext/internal/protocol/meta"
-	"wild-work3/oczen-ext/internal/protocol/plugin"
-	"wild-work3/oczen-ext/internal/protocol/stat"
+	"github.com/wild-work3/ww3-protocol/authflow"
+	"github.com/wild-work3/ww3-protocol/chat"
+	"github.com/wild-work3/ww3-protocol/cli"
+	"github.com/wild-work3/ww3-protocol/errkind"
+	"github.com/wild-work3/ww3-protocol/meta"
+	"github.com/wild-work3/ww3-protocol/plugin"
+	"github.com/wild-work3/ww3-protocol/stat"
 )
 
 // PluginID 是插件 ID（模型命名空间前缀同为 oczen）。
@@ -36,7 +36,10 @@ func Manifest() meta.Manifest {
 	return meta.Manifest{
 		ID:              PluginID,
 		Name:            "OpenCodeZen（oczen）",
-		DefaultChannels: []meta.DefaultChannel{{ID: PluginID, Name: "OpenCodeZen", Config: map[string]any{}}},
+		// Free:true = 开箱即用的免费通道（W3-78）：匿名免密，装上插件就能用，
+		// 账号页不出「＋ OpenCodeZen」按钮（没有可添加的东西）。
+		// 注意：用户仍可选「自备 API Key」的 form 登录（那不走本入口，走面板里的配置）。
+		DefaultChannels: []meta.DefaultChannel{{ID: PluginID, Name: "OpenCodeZen", Config: map[string]any{}, Free: true}},
 		Version:         "1.0.1",
 		Protocol:        meta.ProtocolRng{Min: 1, Max: 1},
 		Execution: meta.Execution{
@@ -295,24 +298,22 @@ func configSchema() map[string]any {
 
 // ---------- 登录 ----------
 
-// authMethods 声明两种方式：匿名（无需登录）+ 表单填自备 API Key。
+// authMethods 只声明表单（自备 API Key）。
+//
+// 匿名（anonymous）**不再作为登录方式列出**：OpenCodeZen 的匿名免费通道
+// 已声明为开箱即用（DefaultChannel.Free，W3-78），装插件就自动就绪，
+// 不需要在登录弹窗里选一次。留着会让用户以为「要选匿名才能用」，
+// 实际不选也照样走匿名（未配 key 时插件自己就回落到匿名车道）。
 func authMethods(cfg oczen.Config) authflow.MethodsResult {
 	region := oczen.DefaultRegion
 	return authflow.MethodsResult{
 		Region: region,
 		Methods: []authflow.Method{
 			{
-				ID:          "anonymous",
-				Type:        authflow.TypeNone,
-				Label:       "匿名免费通道",
-				Description: "无需注册：直接以 Bearer public 走上游匿名免费档，可用模型为免费集合。",
-				Region:      region,
-				Default:     true,
-			},
-			{
 				ID:          "apikey",
 				Type:        authflow.TypeForm,
 				Label:       "自备 API Key",
+				Default:     true,
 				Description: "填入 OpenCodeZen 的 sk-… key，走键控车道（" + oczen.DefaultBase + "），可用付费模型。",
 				Fields: map[string]any{
 					"api_key": map[string]any{
@@ -343,7 +344,9 @@ func (d *Daemon) authBegin(ctx context.Context, p Raw) (Raw, *Err) {
 	cfg := parseConfig(p)
 	method := req.Method
 	if method == "" || method == "default" {
-		method = "anonymous"
+		// 缺省不再是 anonymous：匿名免费通道开箱即用（W3-78），
+		// 而走到 auth.begin 说明用户是想添加真实账号，那唯一有意义的方式就是填 key。
+		method = "apikey"
 	}
 	flow := &oczen.Flow{ID: oczen.RandomID("flow", 8), Method: method}
 
