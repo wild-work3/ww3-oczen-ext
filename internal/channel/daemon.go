@@ -40,7 +40,7 @@ func Manifest() meta.Manifest {
 		// 账号页不出「＋ OpenCodeZen」按钮（没有可添加的东西）。
 		// 注意：用户仍可选「自备 API Key」的 form 登录（那不走本入口，走面板里的配置）。
 		DefaultChannels: []meta.DefaultChannel{{ID: PluginID, Name: "OpenCodeZen", Config: map[string]any{}, Free: true}},
-		Version:         "1.0.1",
+		Version:         "1.0.2",
 		Protocol:        meta.ProtocolRng{Min: 1, Max: 1},
 		Execution: meta.Execution{
 			Control:      plugin.ModeCall,
